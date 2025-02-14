@@ -83,9 +83,13 @@ func (q *{{ $.model.Name }}Query) Create(change *queryx.{{ $.model.Name }}Change
 
  	{{- if or (eq .client.Adapter "postgresql") (eq $.client.Adapter "sqlite") }}
 	columns, values := change.Changes()
+	var quoted []string
+    for _, str := range columns {
+        quoted = append(quoted, fmt.Sprintf(`"%s"`, str))
+    }
 	query, args := queryx.NewInsert().
 		Into("{{ $.model.TableName }}").
-		Columns(columns...).
+		Columns(quoted...).
 		Values(values...).
 		Returning("*").ToSQL()
 	err := q.adapter.QueryOne(query, args...).Scan(record)
@@ -94,6 +98,9 @@ func (q *{{ $.model.Name }}Query) Create(change *queryx.{{ $.model.Name }}Change
 	}
 	{{- else if eq $.client.Adapter "mysql"}}
 	columns, values := change.Changes()
+	for _, str := range columns {
+        quoted = append(quoted, fmt.Sprintf("`%s`", str))
+    }
 	query, args := queryx.NewInsert().Into("{{ $.model.TableName }}").Columns(columns...).Values(values...).ToSQL()
 	{{- if $.model.DefaultPrimaryKey }}
 	result, err := q.adapter.ExecInternal(query, args...)
@@ -406,6 +413,10 @@ func (q *{{.model.Name}}Query) All() ([]*{{.model.Name}}, error) {
 	{{- $var1 := $.model.Name | camel | plural }}
 	{{ $var1 }} := make([]*{{ $.model.Name }}, 0)
 	query, args := q.selectStatement.ToSQL()
+	if q.queries.GetConfig().Env == "development" {
+		q.queries.GetLogger().Println(query)
+		q.queries.GetLogger().Print(args...)
+	}
 	err := q.adapter.Query(query, args...).Scan(&rows)
 	if err != nil {
 		return nil, err
