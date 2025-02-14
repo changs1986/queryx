@@ -98,6 +98,7 @@ func (q *{{ $.model.Name }}Query) Create(change *queryx.{{ $.model.Name }}Change
 	}
 	{{- else if eq $.client.Adapter "mysql"}}
 	columns, values := change.Changes()
+	var quoted []string
 	for _, str := range columns {
         quoted = append(quoted, fmt.Sprintf("`%s`", str))
     }
@@ -566,7 +567,11 @@ func (q *{{ $.model.Name }}Query) UpdateAll(change *queryx.{{ $.model.Name }}Cha
 	}
 	{{- end }}
  	columns, values := change.Changes()
-	query, args := q.selectStatement.Update().Columns(columns...).Values(values...).ToSQL()
+	var quoted []string
+    for _, str := range columns {
+        quoted = append(quoted, fmt.Sprintf(`"%s"`, str))
+    }
+	query, args := q.selectStatement.Update().Columns(quoted...).Values(values...).ToSQL()
 	result, err := q.adapter.Exec(query, args...)
 	if err != nil {
 		return 0, err
