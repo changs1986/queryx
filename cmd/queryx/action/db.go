@@ -32,7 +32,11 @@ func newAdapter() (adapter.Adapter, error) {
 	return adapter.NewAdapter(sch.Databases[0].LoadConfig(environment))
 }
 
-func findSchemaChanges(a string, db adapter.Adapter, database *schema.Database) ([]*migrate.Change, error) {
+func findSchemaChanges(
+	a string,
+	db adapter.Adapter,
+	database *schema.Database,
+) ([]*migrate.Change, error) {
 	ctx := context.Background()
 
 	var driver migrate.Driver
@@ -212,7 +216,7 @@ func dbMigrateGenerate() error {
 	}
 	// TODO: support windows line break
 	up := strings.Join(ups, "\n")
-	down := strings.Join(downs, "\n")
+	down := strings.Join(downs, ";\n")
 
 	// TODO: support migration name
 	name := "auto"
@@ -230,7 +234,11 @@ func dbMigrateGenerate() error {
 	}
 
 	upFile := filepath.Join(database.Name, "migrations", fmt.Sprintf("%s_%s.up.sql", version, name))
-	downFile := filepath.Join(database.Name, "migrations", fmt.Sprintf("%s_%s.down.sql", version, name))
+	downFile := filepath.Join(
+		database.Name,
+		"migrations",
+		fmt.Sprintf("%s_%s.down.sql", version, name),
+	)
 
 	if err := createFile(upFile, up); err != nil {
 		return err
