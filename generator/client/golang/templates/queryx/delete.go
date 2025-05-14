@@ -30,6 +30,8 @@ func (s *DeleteStatemnet) ToSQL() (string, []interface{}) {
 	if s.where != nil {
 		sql = fmt.Sprintf("%s WHERE %s", sql, s.where.fragment)
 		args = append(args, s.where.args...)
+	} else {
+		panic("where clause is required")
 	}
 
 	return sql, args
