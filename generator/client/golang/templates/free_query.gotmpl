@@ -1,0 +1,81 @@
+package {{ $.packageName }}
+
+import "{{ $.goModPath }}/{{ $.packageName }}/queryx"
+
+type FreeQuerier struct {
+	adapter         *queryx.Adapter
+	schema          *queryx.Schema
+	queries         Queries
+	selectStatement *queryx.SelectStatement
+}
+
+func NewFreeQuerier(
+	adapter *queryx.Adapter,
+	schema *queryx.Schema,
+	queries Queries,
+) *FreeQuerier {
+	s := queryx.NewSelect()
+	return &FreeQuerier{
+		adapter:         adapter,
+		queries:         queries,
+		selectStatement: s,
+	}
+}
+
+func (q *FreeQuerier) Select(selection ...string) *FreeQuerier {
+	q.selectStatement.Select(selection...)
+	return q
+}
+
+func (q *FreeQuerier) From(from string) *FreeQuerier {
+	q.selectStatement.From(from)
+	return q
+}
+
+func (q *FreeQuerier) Where(where *queryx.Clause) *FreeQuerier {
+	q.selectStatement.Where(where)
+	return q
+}
+
+func (q *FreeQuerier) Limit(limit int) *FreeQuerier {
+	q.selectStatement.Limit(limit)
+	return q
+}
+
+func (q *FreeQuerier) Offset(offset int) *FreeQuerier {
+	q.selectStatement.Offset(offset)
+	return q
+}
+
+func (q *FreeQuerier) Order(order ...string) *FreeQuerier {
+	q.selectStatement.Order(order...)
+	return q
+}
+
+func (q *FreeQuerier) Distinct(distinct ...string) *FreeQuerier {
+	q.selectStatement.Distinct(distinct...)
+	return q
+}
+
+func (q *FreeQuerier) GroupBy(group string) *FreeQuerier {
+	q.selectStatement.GroupBy(group)
+	return q
+}
+
+func (q *FreeQuerier) Having(having string) *FreeQuerier {
+	q.selectStatement.Having(having)
+	return q
+}
+
+func (q *FreeQuerier) Join(join ...string) *FreeQuerier {
+	q.selectStatement.Join(join...)
+	return q
+}
+
+func (q *FreeQuerier) Scan(v interface{}) error {
+	sql, args := q.selectStatement.ToSQL()
+	if q.queries.GetConfig().Env == "development" {
+		q.queries.GetLogger().Printf("free query: %s, args: %v", sql, args)
+	}
+	return q.adapter.Query(sql, args...).Scan(v)
+}

@@ -153,13 +153,14 @@ var dbMigrateCmd = &cobra.Command{
 		if err := migrator.Up(); err != nil {
 			return err
 		}
-		if err := dbMigrateGenerate(); err != nil {
-			return err
-		}
-		if err := migrator.FindMigrations(); err != nil {
-			return err
-		}
-		return migrator.Up()
+		return nil
+		// if err := dbMigrateGenerate(); err != nil {
+		// 	return err
+		// }
+		// if err := migrator.FindMigrations(); err != nil {
+		// 	return err
+		// }
+		// return migrator.Up()
 	},
 }
 
@@ -185,7 +186,7 @@ func dbMigrateGenerate() error {
 		return err
 	}
 
-	if err := adapter.Open(); err != nil {
+	if err = adapter.Open(); err != nil {
 		return err
 	}
 	// defer adapter.Close()
@@ -262,6 +263,20 @@ var dbRollbackCmd = &cobra.Command{
 	Short: "Rollback last migration",
 	// TODO: add --step
 	RunE: func(cmd *cobra.Command, args []string) error {
+		a, err := newAdapter()
+		if err != nil {
+			return err
+		}
+		if err := a.Open(); err != nil {
+			return err
+		}
+		migrator, err := adapter.NewMigrator(a)
+		if err != nil {
+			return err
+		}
+		if err := migrator.Down(); err != nil {
+			return err
+		}
 		return nil
 	},
 }
@@ -270,6 +285,24 @@ var dbMigrateStatusCmd = &cobra.Command{
 	Use:   "db:migrate:status",
 	Short: "List current migration status",
 	RunE: func(cmd *cobra.Command, args []string) error {
+		a, err := newAdapter()
+		if err != nil {
+			return err
+		}
+		if err := a.Open(); err != nil {
+			return err
+		}
+		migrator, err := adapter.NewMigrator(a)
+		if err != nil {
+			return err
+		}
+		if versions, err := migrator.Status(); err != nil {
+			return err
+		} else {
+			for _, version := range versions {
+				fmt.Println(version)
+			}
+		}
 		return nil
 	},
 }
@@ -278,6 +311,22 @@ var dbVersionCmd = &cobra.Command{
 	Use:   "db:version",
 	Short: "Prints current migration version",
 	RunE: func(cmd *cobra.Command, args []string) error {
+		a, err := newAdapter()
+		if err != nil {
+			return err
+		}
+		if err := a.Open(); err != nil {
+			return err
+		}
+		migrator, err := adapter.NewMigrator(a)
+		if err != nil {
+			return err
+		}
+		if version, err := migrator.Version(); err != nil {
+			return err
+		} else {
+			fmt.Println(version)
+		}
 		return nil
 	},
 }

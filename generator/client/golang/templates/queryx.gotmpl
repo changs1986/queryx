@@ -16,10 +16,12 @@ type Queries interface {
 {{- range $m := $.client.Models }}
 	Query{{ $m.Name }}() *{{ $m.Name }}Query
 {{- end }}
+    GetLogger() queryx.Logger
+	GetConfig() *queryx.Config
 }
 
 type QXClient struct {
-	DB *sql.DB
+	db *sql.DB
 	config *queryx.Config
 	logger  queryx.Logger
 	*queryx.Adapter
@@ -52,7 +54,7 @@ func NewClientWithEnv(env string) (*QXClient, error) {
 	}
 
 	client := &QXClient{
-		DB: db,
+		db: db,
 		config: config,
 		Adapter: queryx.NewAdapter(db),
 		Schema : queryx.NewSchema(),
@@ -60,6 +62,27 @@ func NewClientWithEnv(env string) (*QXClient, error) {
 	client.setDefaultLogger()
 
 	return client, nil
+}
+
+func NewClientWithDb(db *sql.DB, env string) (*QXClient) {
+	config := queryx.NewConfig(env)
+	client := &QXClient{
+		db: db,
+		config: config,
+		Adapter: queryx.NewAdapter(db),
+		Schema : queryx.NewSchema(),
+	}
+	client.setDefaultLogger()
+
+	return client
+}
+
+func (c *QXClient) GetLogger() queryx.Logger {
+	return c.logger
+}
+
+func (c *QXClient) GetConfig() *queryx.Config {
+	return c.config
 }
 
 func (c *QXClient) SetLogger(logger queryx.Logger) {
@@ -70,12 +93,39 @@ func (c *QXClient) setDefaultLogger() {
 	c.logger = log.New(os.Stderr, "sql ", log.Llongfile|log.LstdFlags)
 }
 
+func (c *QXClient) Ping() error {
+	if c.db == nil {
+		return fmt.Errorf("db not initialized")
+	}
+	return c.db.Ping()
+}
+
+func (c *QXClient) SetMaxIdleConns(v int) error {
+	if c.db == nil {
+		return fmt.Errorf("db not initialized")
+	}
+	c.db.SetMaxIdleConns(v)
+	return nil
+}
+
+func (c *QXClient) SetMaxOpenConns(v int) error {
+	if c.db == nil {
+		return fmt.Errorf("db not initialized")
+	}
+	c.db.SetMaxOpenConns(v)
+	return nil
+}
+
 {{- range $m := $.client.Models }}
 
 func (c *QXClient) Query{{ $m.Name }}() *{{ $m.Name }}Query {
 	return New{{ $m.Name }}Query(c.Adapter, c.Schema, c)
 }
 {{- end }}
+
+func (c *QXClient) QueryFree() *FreeQuerier {
+	return NewFreeQuerier(c.Adapter, c.Schema, c)
+}
 
 func (c *QXClient) Transaction(f func(t *Tx) error) error {
 	tx, err := c.Tx()
@@ -102,7 +152,7 @@ type Tx struct {
 
 func (c *QXClient) Tx() (*Tx, error) {
 	ctx := context.Background()
-	tx, err := c.DB.BeginTx(ctx, nil)
+	tx, err := c.db.BeginTx(ctx, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -113,6 +163,14 @@ func (c *QXClient) Tx() (*Tx, error) {
 		Adapter: queryx.NewAdapter(tx),
 		client: c,
 	}, nil
+}
+
+func (tx *Tx) GetLogger() queryx.Logger {
+	return tx.client.GetLogger()
+}
+
+func (tx *Tx) GetConfig() *queryx.Config {
+	return tx.client.GetConfig()
 }
 
 func (tx *Tx) Commit() error {

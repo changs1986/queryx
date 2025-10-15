@@ -101,5 +101,9 @@ func (a *PostgreSQLAdapter) CreateMigrationsTable(ctx context.Context) error {
 }
 
 func (a *PostgreSQLAdapter) QueryVersion(ctx context.Context, version string) (*sql.Rows, error) {
-	return a.DB.QueryContext(ctx, "select version from schema_migrations where version = $1", version)
+	return a.DB.QueryContext(
+		ctx,
+		"select version from schema_migrations where version = $1",
+		version,
+	)
 }

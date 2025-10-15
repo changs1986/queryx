@@ -4,8 +4,6 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
-	"io"
-	"log"
 	"os"
 	"path/filepath"
 	"sort"
@@ -50,7 +48,7 @@ func (m *Migrator) RunMigration(mg *Migration) error {
 
 	for _, line := range strings.Split(sql, "\n") {
 		_, err = m.Adapter.ExecContext(context.Background(), line)
-		if err != nil {
+		if err != nil && !strings.Contains(err.Error(), "exist") {
 			return fmt.Errorf("migration error: %v", err)
 		}
 	}
@@ -124,12 +122,19 @@ func (m *Migrator) UpWithVersion(version string) error {
 		if err != nil {
 			return err
 		}
-
+		fmt.Printf("migrate version:%s exists:%v\n", um.Version, exists)
 		if !exists {
 			if err := m.RunMigration(um); err != nil {
 				return err
 			}
-			_, err := m.Adapter.ExecContext(ctx, fmt.Sprintf("insert into %s (version) values ('%s')", "schema_migrations", um.Version))
+			_, err := m.Adapter.ExecContext(
+				ctx,
+				fmt.Sprintf(
+					"insert into %s (version) values ('%s')",
+					"schema_migrations",
+					um.Version,
+				),
+			)
 			if err != nil {
 				return err
 			}
@@ -154,6 +159,7 @@ func (m *Migrator) DownWithStep(step int) error {
 	}
 
 	for _, dm := range m.DownMigrations {
+		fmt.Println("Down Version", dm.Version)
 		exists, err := m.exists(ctx, dm.Version)
 		if err != nil {
 			return err
@@ -166,7 +172,10 @@ func (m *Migrator) DownWithStep(step int) error {
 		if err := m.RunMigration(dm); err != nil {
 			return err
 		}
-		_, err = m.Adapter.ExecContext(ctx, fmt.Sprintf("delete from %s where version = '%s'", "schema_migrations", dm.Version))
+		_, err = m.Adapter.ExecContext(
+			ctx,
+			fmt.Sprintf("delete from %s where version = '%s'", "schema_migrations", dm.Version),
+		)
 		if err != nil {
 			return err
 		}
@@ -179,32 +188,36 @@ func (m *Migrator) Reset() error {
 	return nil
 }
 
-func (m *Migrator) Status(out io.Writer) error {
+func (m *Migrator) Status() ([]string, error) {
 	ctx := context.Background()
+	versions := make([]string, 0)
 
-	rows, err := m.Adapter.QueryContext(ctx, "select * from schema_migrations")
+	rows, err := m.Adapter.QueryContext(ctx, "select * from schema_migrations order by version asc")
 	if err != nil {
-		return err
+		return versions, err
 	}
 
 	defer rows.Close()
 	if err := rows.Err(); err != nil {
-		return err
+		return versions, err
 	}
 
 	for rows.Next() {
 		var version string
 		if err := rows.Scan(&version); err != nil {
-			return err
+			return versions, err
 		}
-		log.Println(version)
+		versions = append(versions, version)
 	}
 
 	if err := rows.Close(); err != nil {
-		return fmt.Errorf("closing rows %w", err)
+		return versions, fmt.Errorf("closing rows %w", err)
 	}
 
-	log.Println(rows)
+	return versions, nil
+}
 
-	return nil
+func (m *Migrator) Version() (string, error) {
+	sort.Sort(m.UpMigrations)
+	return m.UpMigrations[len(m.UpMigrations)-1].Version, nil
 }
