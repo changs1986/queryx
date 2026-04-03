@@ -94,9 +94,22 @@ func findSchemaChanges(
 		return nil, err
 	}
 
+	filteredChanges := make([]sqlschema.Change, 0, len(changes))
+	for _, c := range changes {
+		switch c.(type) {
+		case *sqlschema.AddForeignKey, *sqlschema.DropForeignKey, *sqlschema.ModifyForeignKey:
+			continue
+		}
+		filteredChanges = append(filteredChanges, c)
+	}
+	changes = filteredChanges
+
 	for _, c := range changes {
 		if d, ok := c.(*sqlschema.DropTable); ok {
 			d.Extra = append(d.Extra, &sqlschema.IfExists{})
+		}
+		if c, ok := c.(*sqlschema.AddTable); ok {
+			c.Extra = append(c.Extra, &sqlschema.IfNotExists{})
 		}
 	}
 
