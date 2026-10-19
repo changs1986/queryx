@@ -9,7 +9,7 @@ func tsType(t string) string {
 	switch t {
 	case "uuid", "string", "text":
 		return "string"
-	case "datetime", "date":
+	case "datetime", "date", "timestamp":
 		return "Date"
 	case "time":
 		return "string"
@@ -33,7 +33,7 @@ func tsChangeSetType(t string) string {
 		return "string"
 	case "string", "text":
 		return "string"
-	case "datetime", "date", "time":
+	case "datetime", "date", "time", "timestamp":
 		return "string"
 	case "boolean":
 		return "boolean"

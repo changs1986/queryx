@@ -12,9 +12,15 @@ func TestSelect(t *testing.T) {
 	require.Equal(t, `SELECT users.* FROM users`, sql)
 	require.Equal(t, []interface{}{}, args)
 
-	sql, args = s.Update().Columns("name", "email").Values("test", "test@example.com").ToSQL()
-	require.Equal(t, `UPDATE users SET name = ?, email = ?`, sql)
-	require.Equal(t, []interface{}{"test", "test@example.com"}, args)
+	// update without where clause is required
+	require.Panics(t, func() {
+		s.Update().Columns("name", "email").Values("test", "test@example.com").ToSQL()
+	})
+
+	sql, args = s.Update().Columns("name", "email").Values("test", "test@example.com").
+		Where(NewClause("id = ?", []interface{}{1})).ToSQL()
+	require.Equal(t, `UPDATE users SET name = ?, email = ? WHERE id = ?`, sql)
+	require.Equal(t, []interface{}{"test", "test@example.com", 1}, args)
 
 	s1 := s.Limit(1)
 	sql, args = s1.ToSQL()

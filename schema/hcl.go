@@ -54,6 +54,7 @@ var hclModel = &hcl.BodySchema{
 		{Name: "primary_key"},
 		{Name: "timestamps"},
 		{Name: "default_primary_key"},
+		{Name: "comment"},
 	},
 	Blocks: []hcl.BlockHeaderSchema{
 		{Type: "column", LabelNames: []string{"name"}},
@@ -73,6 +74,7 @@ var hclColumn = &hcl.BodySchema{
 		{Name: "null"},
 		{Name: "default"},
 		{Name: "unique"},
+		{Name: "comment"},
 	},
 	Blocks: []hcl.BlockHeaderSchema{},
 }
@@ -287,6 +289,8 @@ func (db *Database) modelFromBlock(block *hcl.Block, ctx *hcl.EvalContext) (*Mod
 			if !timestamps {
 				addTimestamps = false
 			}
+		case "comment":
+			m.Comment = value.AsString()
 		}
 	}
 
@@ -496,6 +500,8 @@ func columnFromBlock(block *hcl.Block, ctx *hcl.EvalContext) (*Column, error) {
 			column.Array = valueAsBool(value)
 		case "null":
 			column.Null = valueAsBool(value)
+		case "comment":
+			column.Comment = value.AsString()
 		}
 	}
 	for name, attr := range content.Attributes {
@@ -565,18 +571,19 @@ var env = function.New(&function.Spec{
 func Parse(body hcl.Body) (*Schema, error) {
 	ctx := &hcl.EvalContext{
 		Variables: map[string]cty.Value{
-			"string":   cty.StringVal("string"),
-			"text":     cty.StringVal("text"),
-			"boolean":  cty.StringVal("boolean"),
-			"date":     cty.StringVal("date"),
-			"time":     cty.StringVal("time"),
-			"datetime": cty.StringVal("datetime"),
-			"float":    cty.StringVal("float"),
-			"integer":  cty.StringVal("integer"),
-			"bigint":   cty.StringVal("bigint"),
-			"json":     cty.StringVal("json"),
-			"jsonb":    cty.StringVal("jsonb"),
-			"uuid":     cty.StringVal("uuid"),
+			"string":    cty.StringVal("string"),
+			"text":      cty.StringVal("text"),
+			"boolean":   cty.StringVal("boolean"),
+			"date":      cty.StringVal("date"),
+			"time":      cty.StringVal("time"),
+			"datetime":  cty.StringVal("datetime"),
+			"timestamp": cty.StringVal("timestamp"),
+			"float":     cty.StringVal("float"),
+			"integer":   cty.StringVal("integer"),
+			"bigint":    cty.StringVal("bigint"),
+			"json":      cty.StringVal("json"),
+			"jsonb":     cty.StringVal("jsonb"),
+			"uuid":      cty.StringVal("uuid"),
 		},
 		Functions: map[string]function.Function{
 			"env": env,

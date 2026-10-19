@@ -158,4 +158,19 @@ database "db" {
       columns = ["id"]
     }
   }
+
+  model "Event" {
+    timestamps = false
+
+    column "name" {
+      type = string
+    }
+    column "occurred_at" {
+      type = timestamp
+      null = false
+    }
+    column "archived_at" {
+      type = timestamp
+    }
+  }
 }

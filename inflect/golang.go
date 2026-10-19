@@ -33,7 +33,7 @@ func goModelType(t string, null bool) string {
 			return "queryx.UUID"
 		case "string", "text":
 			return "queryx.String"
-		case "datetime":
+		case "datetime", "timestamp":
 			return "queryx.Datetime"
 		case "date":
 			return "queryx.Date"
@@ -61,6 +61,8 @@ func goModelType(t string, null bool) string {
 			return "string"
 		case "datetime":
 			return "queryx.Datetime"
+		case "timestamp":
+			return "time.Time"
 		case "date":
 			return "queryx.Date"
 		case "time":
@@ -89,7 +91,7 @@ func goType(t string) string {
 		return "UUID"
 	case "string", "text":
 		return "String"
-	case "datetime":
+	case "datetime", "timestamp":
 		return "Datetime"
 	case "date":
 		return "Date"
@@ -120,6 +122,8 @@ func goChangeSetType(t string) string {
 		return "int32"
 	case "string", "text", "date", "time", "datetime", "uuid":
 		return "string"
+	case "timestamp":
+		return "time.Time"
 	case "float":
 		return "float64"
 	case "json", "jsonb":

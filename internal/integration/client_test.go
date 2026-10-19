@@ -75,7 +75,7 @@ func TestCreate(t *testing.T) {
 }
 
 func TestInsertAll(t *testing.T) {
-	_, err := c.QueryUserPost().DeleteAll()
+	_, err := c.QueryUserPost().Where(c.Raw("1 = 1")).DeleteAll()
 	require.NoError(t, err)
 
 	_, err = c.QueryPost().InsertAll(nil)
@@ -104,7 +104,7 @@ func TestCreateEmpty(t *testing.T) {
 }
 
 func TestFind(t *testing.T) {
-	_, err := c.QueryTag().DeleteAll()
+	_, err := c.QueryTag().Where(c.Raw("1 = 1")).DeleteAll()
 	require.NoError(t, err)
 
 	tag, err := c.QueryTag().Create(c.ChangeTag().SetName("test"))
@@ -120,7 +120,7 @@ func TestFind(t *testing.T) {
 }
 
 func TestOrder(t *testing.T) {
-	_, err := c.QueryTag().DeleteAll()
+	_, err := c.QueryTag().Where(c.Raw("1 = 1")).DeleteAll()
 	require.NoError(t, err)
 	tag1, err := c.QueryTag().Create(c.ChangeTag().SetName("tag1"))
 	require.NoError(t, err)
@@ -132,7 +132,7 @@ func TestOrder(t *testing.T) {
 }
 
 func TestFirst(t *testing.T) {
-	_, err := c.QueryTag().DeleteAll()
+	_, err := c.QueryTag().Where(c.Raw("1 = 1")).DeleteAll()
 	require.NoError(t, err)
 
 	tag1, err := c.QueryTag().Create(c.ChangeTag().SetName("test"))
@@ -142,7 +142,7 @@ func TestFirst(t *testing.T) {
 	require.Equal(t, "test", tag2.Name.Val)
 	require.Equal(t, tag1.ID, tag2.ID)
 
-	_, err = c.QueryTag().DeleteAll()
+	_, err = c.QueryTag().Where(c.Raw("1 = 1")).DeleteAll()
 	require.NoError(t, err)
 
 	tag3, err := c.QueryTag().First()
@@ -182,6 +182,25 @@ func TestDatetime(t *testing.T) {
 	require.Equal(t, s2, user.Datetime.Val.Format("2006-01-02 15:04:05.000"))
 }
 
+func TestTimestamp(t *testing.T) {
+	ts := time.Date(2012, 11, 10, 1, 8, 7, 0, time.UTC)
+
+	// not null column -> native time.Time
+	ev, err := c.QueryEvent().Create(c.ChangeEvent().SetName("e1").SetOccurredAt(ts))
+	require.NoError(t, err)
+	require.True(t, ev.OccurredAt.Equal(ts))
+
+	ev, err = c.QueryEvent().Where(c.EventID.EQ(ev.ID)).First()
+	require.NoError(t, err)
+	require.True(t, ev.OccurredAt.Equal(ts))
+
+	// nullable column -> queryx.Datetime wrapper
+	ev, err = c.QueryEvent().Create(c.ChangeEvent().SetName("e2").SetOccurredAt(ts).SetArchivedAt(ts))
+	require.NoError(t, err)
+	require.True(t, ev.ArchivedAt.Valid)
+	require.True(t, ev.ArchivedAt.Val.Equal(ts))
+}
+
 func TestTimestamps(t *testing.T) {
 	user, err := c.QueryUser().Create(c.ChangeUser())
 	require.NoError(t, err)
@@ -206,7 +225,7 @@ func TestUUID(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, uuid1, user.UUID.Val)
 
-	_, err = c.QueryDevice().DeleteAll()
+	_, err = c.QueryDevice().Where(c.Raw("1 = 1")).DeleteAll()
 	require.NoError(t, err)
 
 	uuid2 := "a81e44c5-7e18-4dfe-b9b3-d9280629d2ef"
@@ -247,7 +266,7 @@ func TestJSON(t *testing.T) {
 }
 
 func TestCompositePrimaryKey(t *testing.T) {
-	_, _ = c.QueryCode().DeleteAll()
+	_, _ = c.QueryCode().Where(c.Raw("1 = 1")).DeleteAll()
 	code, err := c.QueryCode().Create(c.ChangeCode().SetType("type").SetKey("key"))
 	require.NoError(t, err)
 	require.Equal(t, "type", code.Type)
@@ -275,7 +294,7 @@ func TestBoolean(t *testing.T) {
 }
 
 func TestExists(t *testing.T) {
-	_, _ = c.QueryClient().DeleteAll()
+	_, _ = c.QueryClient().Where(c.Raw("1 = 1")).DeleteAll()
 	exists, err := c.QueryClient().Exists()
 	require.NoError(t, err)
 	require.False(t, exists)
@@ -305,7 +324,7 @@ func TestBelongsTo(t *testing.T) {
 }
 
 func TestAllEmpty(t *testing.T) {
-	_, err := c.QueryUser().DeleteAll()
+	_, err := c.QueryUser().Where(c.Raw("1 = 1")).DeleteAll()
 	require.NoError(t, err)
 
 	users, err := c.QueryUser().All()
@@ -315,7 +334,7 @@ func TestAllEmpty(t *testing.T) {
 }
 
 func TestIn(t *testing.T) {
-	_, err := c.QueryUser().DeleteAll()
+	_, err := c.QueryUser().Where(c.Raw("1 = 1")).DeleteAll()
 	require.NoError(t, err)
 
 	user1, _ := c.QueryUser().Create(c.ChangeUser().SetName("test1"))
@@ -350,7 +369,7 @@ func TestIn(t *testing.T) {
 }
 
 func TestInEmpty(t *testing.T) {
-	_, err := c.QueryUser().DeleteAll()
+	_, err := c.QueryUser().Where(c.Raw("1 = 1")).DeleteAll()
 	require.NoError(t, err)
 	users, err := c.QueryUser().Where(c.UserID.In([]int64{})).All()
 	require.NoError(t, err)
@@ -498,7 +517,7 @@ func TestTransaction(t *testing.T) {
 }
 
 func TestTransactionBlock(t *testing.T) {
-	_, err := c.QueryTag().DeleteAll()
+	_, err := c.QueryTag().Where(c.Raw("1 = 1")).DeleteAll()
 	require.NoError(t, err)
 
 	err = c.Transaction(func(tx *db.Tx) error {

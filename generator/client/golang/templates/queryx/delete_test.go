@@ -9,7 +9,10 @@ import (
 func TestNewDelete(t *testing.T) {
 	s := NewDelete().From("users")
 
-	sql, args := s.ToSQL()
-	require.Equal(t, "DELETE FROM users", sql)
-	require.Equal(t, []interface{}{}, args)
+	// where clause is required
+	require.Panics(t, func() { s.ToSQL() })
+
+	sql, args := s.Where(NewClause("id = ?", []interface{}{1})).ToSQL()
+	require.Equal(t, "DELETE FROM users WHERE id = ?", sql)
+	require.Equal(t, []interface{}{1}, args)
 }

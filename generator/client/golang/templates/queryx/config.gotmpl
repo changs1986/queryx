@@ -12,6 +12,7 @@ import (
 
 type Config struct {
 	URL string
+	Env string
 }
 
 func NewConfig(env string) *Config {
@@ -20,6 +21,7 @@ func NewConfig(env string) *Config {
 		case "{{ $c.Environment }}":
 			return &Config{
 				URL: fixURL({{ if $c.URL.EnvKey }}getenv("{{ $c.URL.EnvKey }}"){{ else }}"{{ $c.URL.Value }}"{{ end }}),
+				Env: env,
 			}
 	{{- end }}
   }

@@ -95,7 +95,8 @@ func ScanSlice(rows *sql.Rows, v interface{}) error {
 		name := strings.ToLower(strings.Split(c, "(")[0])
 		index, ok := names[name]
 		if !ok {
-			return fmt.Errorf("name %+v not found", name)
+			fmt.Printf("WARN: name %s not found\n", name)
+			continue
 		}
 		indexes[i] = index
 	}

@@ -59,9 +59,22 @@ func (c *IntegerColumn) GE(v int32) *Clause {
 }
 
 func (c *IntegerColumn) In(v []int32) *Clause {
+	if len(v) == 0 {
+		return &Clause{
+			fragment: "1=0",
+		}
+	}
+	filtered := make(map[int32]bool)
+	for _, v1 := range v {
+		filtered[v1] = true
+	}
+	filteredV := make([]int32, 0, len(filtered))
+	for k := range filtered {
+		filteredV = append(filteredV, k)
+	}
 	return &Clause{
 		fragment: fmt.Sprintf("%s.%s IN (?)", c.Table.Name, c.Name),
-		args:     []interface{}{v},
+		args:     []interface{}{filteredV},
 	}
 }
 

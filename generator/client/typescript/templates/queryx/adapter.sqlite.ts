@@ -94,6 +94,7 @@ export function adapterValue(type: string, value: any) {
       case "date":
         return format(value, "yyyy-MM-dd");
       case "datetime":
+      case "timestamp":
         return format(value, "yyyy-MM-dd HH:mm:ss");
       case "json":
       case "jsonb":
@@ -119,6 +120,7 @@ export function adapterScan(type: string, value: any) {
     case "date":
       return parse(value, "yyyy-MM-dd", new Date());
     case "datetime":
+    case "timestamp":
       return parse(value, "yyyy-MM-dd HH:mm:ss", new Date());
     case "json":
     case "jsonb":

@@ -42,9 +42,20 @@ func (c *StringColumn) In(v []string) *Clause {
 			fragment: "1=0",
 		}
 	}
+	filtered := make(map[string]bool)
+	for _, v1 := range v {
+		if v1 == "" {
+			continue
+		}
+		filtered[v1] = true
+	}
+	filteredV := make([]string, 0, len(filtered))
+	for k := range filtered {
+		filteredV = append(filteredV, k)
+	}
 	return &Clause{
 		fragment: fmt.Sprintf("%s.%s IN (?)", c.Table.Name, c.Name),
-		args:     []interface{}{v},
+		args:     []interface{}{filteredV},
 	}
 }
 

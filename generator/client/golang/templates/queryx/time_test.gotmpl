@@ -14,7 +14,7 @@ func TestNewTime(t *testing.T) {
 	require.Equal(t, "12:11:10", t1.Val.Format("15:04:05"))
 	require.True(t, t1.Valid)
 
-	t2 := NewNullableTime(nil)
+	t2 := NewNullableTime[string](nil)
 	require.False(t, t2.Valid)
 }
 
@@ -24,7 +24,7 @@ func TestTimeJSON(t *testing.T) {
 		Y Time `json:"y"`
 	}
 	x := NewTime("12:11:10")
-	y := NewNullableTime(nil)
+	y := NewNullableTime[string](nil)
 	s := `{"x":"12:11:10","y":null}`
 
 	f1 := Foo{X: x, Y: y}

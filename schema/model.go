@@ -18,6 +18,7 @@ type Model struct {
 	// whether to automatically add a default primary key column named "id", default true
 	DefaultPrimaryKey bool
 	PrimaryKey        *PrimaryKey
+	Comment           string
 }
 
 // String implements the stringer interface.
@@ -51,6 +52,7 @@ type Column struct {
 	// sql auto_increment
 	AutoIncrement bool
 	Default       interface{} // TODO: support default
+	Comment       string
 }
 
 type Type struct {

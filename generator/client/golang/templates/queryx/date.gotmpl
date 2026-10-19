@@ -27,16 +27,18 @@ func parseDate(s string) (*time.Time, error) {
 	return &t, nil
 }
 
-func NewDate(v string) Date {
-	t, err := parseDate(v)
-	if err != nil {
-		return Date{Set: true}
+func NewDate[T string | time.Time](v T) Date {
+	if v, ok := any(v).(string); ok {
+		t, err := parseDate(v)
+		if err != nil {
+			return Date{Set: true}
+		}
+		return Date{Val: *t, Valid: true, Set: true}
 	}
-
-	return Date{Val: *t, Valid: true, Set: true}
+	return Date{Val: any(v).(time.Time), Valid: true, Set: true}
 }
 
-func NewNullableDate(v *string) Date {
+func NewNullableDate[T string | time.Time](v *T) Date {
 	if v != nil {
 		return NewDate(*v)
 	}

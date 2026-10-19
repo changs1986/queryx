@@ -73,6 +73,8 @@ func (d *Database) CreateSQLiteSchema(dbName string) *schema.Schema {
 				col.SetType(&schema.TimeType{T: "datetime"}) // TODO: "time"
 			case "datetime":
 				col.SetType(&schema.TimeType{T: "datetime"})
+			case "timestamp":
+				col.SetType(&schema.TimeType{T: "datetime"})
 			case "json", "jsonb":
 				col.SetType(&schema.JSONType{T: "json"})
 			default:

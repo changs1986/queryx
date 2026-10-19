@@ -43,6 +43,9 @@ func (d *Database) CreateMySQLSchema(dbName string) *schema.Schema {
 			case "datetime":
 				i := 6
 				col.SetType(&schema.TimeType{T: mysql.TypeDateTime, Precision: &i})
+			case "timestamp":
+				i := 6
+				col.SetType(&schema.TimeType{T: mysql.TypeTimestamp, Precision: &i})
 			case "json", "jsonb":
 				col.SetType(&schema.JSONType{T: mysql.TypeJSON})
 			case "uuid":

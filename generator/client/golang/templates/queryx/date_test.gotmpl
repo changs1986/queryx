@@ -14,7 +14,7 @@ func TestNewDate(t *testing.T) {
 	require.Equal(t, "2012-11-10", d1.Val.Format("2006-01-02"))
 	require.True(t, d1.Valid)
 
-	d2 := NewNullableDate(nil)
+	d2 := NewNullableDate[string](nil)
 	require.False(t, d2.Valid)
 }
 
@@ -24,7 +24,7 @@ func TestDateJSON(t *testing.T) {
 		Y Date `json:"y"`
 	}
 	x := NewDate("2012-11-10")
-	y := NewNullableDate(nil)
+	y := NewNullableDate[string](nil)
 	s := `{"x":"2012-11-10","y":null}`
 
 	f1 := Foo{X: x, Y: y}

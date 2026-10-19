@@ -89,6 +89,8 @@ func (d *Database) CreatePostgreSQLSchema(dbName string) *schema.Schema {
 				col.SetType(&schema.TimeType{T: postgres.TypeTime})
 			case "datetime":
 				col.SetType(&schema.TimeType{T: postgres.TypeTimestamp})
+			case "timestamp":
+				col.SetType(&schema.TimeType{T: postgres.TypeTimestampTZ})
 			case "json":
 				col.SetType(&schema.JSONType{T: postgres.TypeJSON})
 			case "jsonb":
@@ -104,6 +106,9 @@ func (d *Database) CreatePostgreSQLSchema(dbName string) *schema.Schema {
 			}
 
 			col.SetNull(c.Null)
+			if c.Comment != "" {
+				col.SetComment(c.Comment)
+			}
 			t.AddColumns(col)
 			columnMap[c.Name] = col
 		}
@@ -132,6 +137,9 @@ func (d *Database) CreatePostgreSQLSchema(dbName string) *schema.Schema {
 			t.AddIndexes(index)
 		}
 
+		if model.Comment != "" {
+			t.SetComment(model.Comment)
+		}
 		public.AddTables(t)
 	}
 

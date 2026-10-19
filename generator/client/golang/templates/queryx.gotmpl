@@ -116,6 +116,16 @@ func (c *QXClient) SetMaxOpenConns(v int) error {
 	return nil
 }
 
+// StreamQuery 执行原始 SQL 并返回未消费的 *sql.Rows，供大数据量导出场景逐行流式读取，
+// 避免像 Query().Scan() 那样一次性载入全部结果；调用方负责 Close。
+// SQL 需为拼装完整的语句（不做参数绑定与 IN 改写）
+func (c *QXClient) StreamQuery(query string) (*sql.Rows, error) {
+	if c.db == nil {
+		return nil, fmt.Errorf("db not initialized")
+	}
+	return c.db.Query(query)
+}
+
 {{- range $m := $.client.Models }}
 
 func (c *QXClient) Query{{ $m.Name }}() *{{ $m.Name }}Query {

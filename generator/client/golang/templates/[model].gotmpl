@@ -2,9 +2,19 @@
 
 package {{ $.packageName }}
 
+{{- $hasNativeTime := false }}
+{{- range $c := .model.Columns }}
+{{- if and (eq $c.Type "timestamp") (not $c.Null) }}
+{{- $hasNativeTime = true }}
+{{- end }}
+{{- end }}
+
 import (
 	"strings"
 	"fmt"
+{{- if $hasNativeTime }}
+	"time"
+{{- end }}
 
 	"{{ $.goModPath }}/{{ $.packageName }}/queryx"
 )

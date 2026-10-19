@@ -34,16 +34,18 @@ func parseTime(s string) (*time.Time, error) {
 	return &t, nil
 }
 
-func NewTime(v string) Time {
-	t, err := parseTime(v)
-	if err != nil {
-		return Time{Set: true}
+func NewTime[T string | time.Time](v T) Time {
+	if v, ok := any(v).(string); ok {
+		t, err := parseTime(v)
+		if err != nil {
+			return Time{Set: true}
+		}
+		return Time{Val: *t, Valid: true, Set: true}
 	}
-
-	return Time{Val: *t, Valid: true, Set: true}
+	return Time{Val: any(v).(time.Time), Valid: true, Set: true}
 }
 
-func NewNullableTime(v *string) Time {
+func NewNullableTime[T string | time.Time](v *T) Time {
 	if v != nil {
 		return NewTime(*v)
 	}

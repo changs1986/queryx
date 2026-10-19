@@ -20,6 +20,8 @@ export class {{ $.model.Name }}Change {
       this.{{ $c.Name | camel }} = new Date(input.{{ $c.Name | camel }});
       {{- else if eq $c.Type "datetime" }}
       this.{{ $c.Name | camel }} = new Date(input.{{ $c.Name | camel }});
+      {{- else if eq $c.Type "timestamp" }}
+      this.{{ $c.Name | camel }} = new Date(input.{{ $c.Name | camel }});
       {{- else }}
       this.{{ $c.Name | camel }} = input.{{ $c.Name | camel }};
       {{- end }}
@@ -33,6 +35,8 @@ export class {{ $.model.Name }}Change {
     {{- if eq $c.Type "date" }}
     this.{{ $c.Name | camel }} = new Date({{ $c.Name | camel}});
     {{- else if eq $c.Type "datetime" }}
+    this.{{ $c.Name | camel }} = new Date({{ $c.Name | camel}});
+    {{- else if eq $c.Type "timestamp" }}
     this.{{ $c.Name | camel }} = new Date({{ $c.Name | camel}});
     {{- else }}
     this.{{ $c.Name | camel }} = {{ $c.Name | camel}};

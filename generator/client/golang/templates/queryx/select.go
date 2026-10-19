@@ -38,7 +38,12 @@ func (s *SelectStatement) Where(clauses ...*Clause) *SelectStatement {
 	if len(clauses) == 0 {
 		return s
 	}
-
+	for _, v := range clauses {
+		if v.Err() != nil {
+			s.where = v
+			return s
+		}
+	}
 	if s.where == nil {
 		s.where = clauses[0].And(clauses[1:]...)
 	} else {

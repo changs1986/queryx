@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"time"
 
@@ -99,6 +100,8 @@ func findSchemaChanges(
 		switch c.(type) {
 		case *sqlschema.AddForeignKey, *sqlschema.DropForeignKey, *sqlschema.ModifyForeignKey:
 			continue
+		case *sqlschema.AddCheck, *sqlschema.DropCheck:
+			continue
 		}
 		filteredChanges = append(filteredChanges, c)
 	}
@@ -118,7 +121,28 @@ func findSchemaChanges(
 		return nil, err
 	}
 
+	// workaround for ariga/atlas sqlite driver: it appends "IF [NOT] EXISTS"
+	// after the table name (e.g. "CREATE TABLE `t` IF NOT EXISTS"), which
+	// SQLite rejects; mysql/postgres drivers emit the correct order.
+	for _, c := range plan.Changes {
+		c.Cmd = fixIfExistsOrder(c.Cmd)
+		if rev, ok := c.Reverse.(string); ok {
+			c.Reverse = fixIfExistsOrder(rev)
+		}
+	}
+
 	return plan.Changes, nil
+}
+
+var (
+	createTableIfExistsRe = regexp.MustCompile("^(CREATE TABLE) (\\S+) (IF NOT EXISTS)")
+	dropTableIfExistsRe   = regexp.MustCompile("^(DROP TABLE) (\\S+) (IF EXISTS)")
+)
+
+func fixIfExistsOrder(s string) string {
+	s = createTableIfExistsRe.ReplaceAllString(s, "$1 $3 $2")
+	s = dropTableIfExistsRe.ReplaceAllString(s, "$1 $3 $2")
+	return s
 }
 
 var dbCreateCmd = &cobra.Command{

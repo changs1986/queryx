@@ -14,7 +14,7 @@ func TestNewDatetime(t *testing.T) {
 	require.Equal(t, "2012-12-12 11:10:09", d1.Val.Format("2006-01-02 15:04:05"))
 	require.True(t, d1.Valid)
 
-	d2 := NewNullableDatetime(nil)
+	d2 := NewNullableDatetime[string](nil)
 	require.False(t, d2.Valid)
 }
 
@@ -24,7 +24,7 @@ func TestDatetimeJSON(t *testing.T) {
 		Y Datetime `json:"y"`
 	}
 	x := NewDatetime("2012-12-12 11:10:09")
-	y := NewNullableDatetime(nil)
+	y := NewNullableDatetime[string](nil)
 	s := `{"x":"2012-12-12T03:10:09Z","y":null}`
 
 	f1 := Foo{X: x, Y: y}

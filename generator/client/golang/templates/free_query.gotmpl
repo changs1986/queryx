@@ -1,6 +1,11 @@
 package {{ $.packageName }}
 
-import "{{ $.goModPath }}/{{ $.packageName }}/queryx"
+import (
+	"errors"
+	"reflect"
+
+	"{{ $.goModPath }}/{{ $.packageName }}/queryx"
+)
 
 type FreeQuerier struct {
 	adapter         *queryx.Adapter
@@ -87,9 +92,6 @@ func (q *FreeQuerier) Count(query string, args ...interface{}) (int64, error) {
 }
 
 func (q *FreeQuerier) Scan(v interface{}) error {
-	if q.selectStatement.From == "" {
-		return errors.New("from clause is required")
-	}
 	sql, args := q.selectStatement.ToSQL()
 	if q.queries.GetConfig().Env == "development" {
 		q.queries.GetLogger().Printf("free query: %s, args: %v", sql, args)

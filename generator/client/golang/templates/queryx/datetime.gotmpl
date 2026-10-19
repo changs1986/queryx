@@ -36,15 +36,19 @@ func Now(layout string) string {
 	return time.Now().In(loc).Format(layout)
 }
 
-func NewDatetime(v string) Datetime {
-	t, err := parseDatetime(v)
-	if err != nil {
-		return Datetime{Set: true}
+func NewDatetime[T string | time.Time](v T) Datetime {
+	//判断v是否是string
+	if v, ok := any(v).(string); ok {
+		t, err := parseDatetime(v)
+		if err != nil {
+			return Datetime{Set: true}
+		}
+		return Datetime{Val: *t, Valid: true, Set: true}
 	}
-	return Datetime{Val: *t, Valid: true, Set: true}
+	return Datetime{Val: any(v).(time.Time), Valid: true, Set: true}
 }
 
-func NewNullableDatetime(v *string) Datetime {
+func NewNullableDatetime[T string | time.Time](v *T) Datetime {
 	if v != nil {
 		return NewDatetime(*v)
 	}

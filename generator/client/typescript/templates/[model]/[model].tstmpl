@@ -49,6 +49,8 @@ export class {{ $.model.Name }} {
       this.{{ $c.Name | camel }} = new Date(input.{{ $c.Name | camel }});
       {{- else if eq $c.Type "datetime" }}
       this.{{ $c.Name | camel }} = new Date(input.{{ $c.Name | camel }});
+      {{- else if eq $c.Type "timestamp" }}
+      this.{{ $c.Name | camel }} = new Date(input.{{ $c.Name | camel }});
       {{- else }}
       this.{{ $c.Name | camel }} = input.{{ $c.Name | camel }};
       {{- end }}
